@@ -1,5 +1,15 @@
 """High-precision deterministic bond pricing engine."""
 
+from bondengine.batch import (
+    PARITY_TOLERANCE_PER_100_FACE,
+    BatchBondInputs,
+    BatchPricingOutputs,
+    build_synthetic_regular_portfolio,
+    price_batch_arrays,
+    specs_to_batch_inputs,
+    verify_decimal_parity,
+    yield_batch_arrays,
+)
 from bondengine.curve import (
     MarketDataIssue,
     MarketDataValidationError,
@@ -63,6 +73,8 @@ from bondengine.validation import (
 
 __all__ = [
     "AmortisationEntry",
+    "BatchBondInputs",
+    "BatchPricingOutputs",
     "BondSpec",
     "BondType",
     "BusinessDayConvention",
@@ -78,6 +90,7 @@ __all__ = [
     "MarketDataIssue",
     "MarketDataValidationError",
     "OrderBookObservation",
+    "PARITY_TOLERANCE_PER_100_FACE",
     "ParYieldQuote",
     "PricingResult",
     "Schedule",
@@ -89,6 +102,7 @@ __all__ = [
     "add_months",
     "adjust_business_day",
     "bootstrap_zero_curve",
+    "build_synthetic_regular_portfolio",
     "day_count_numerator",
     "discount_factor",
     "fit_demand_elasticity",
@@ -105,15 +119,19 @@ __all__ = [
     "load_term_sheet_file",
     "load_term_sheet_json",
     "period_year_fraction",
+    "price_batch_arrays",
     "price_from_curve",
     "price_from_yield",
     "price_par_instrument",
     "round_display",
+    "specs_to_batch_inputs",
     "spread_from_price",
     "student_t_cdf",
     "student_t_ppf",
     "validate_par_quotes",
+    "verify_decimal_parity",
     "year_fraction",
+    "yield_batch_arrays",
     "yield_from_price",
     "zero_rate",
 ]
