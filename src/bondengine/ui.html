@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>High-Precision Bond Pricing Engine</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --ink: #17212b;
+      --muted: #5a6778;
+      --border: #d9e1eb;
+      --accent: #14539a;
+      --accent-soft: #eaf2fb;
+      --warn-bg: #fff6e6;
+      --warn-ink: #8a5200;
+      --err-bg: #fdecec;
+      --err-ink: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: #102a43;
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: #bcccdc; }
+    main {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+      display: grid;
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.3fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 8px 0 4px; }
+    textarea, input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; min-height: 220px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+    .row > div { flex: 1; min-width: 140px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+    button:hover { opacity: 0.92; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .kpi .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .badge-syn {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+    .error-box {
+      display: none;
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border: 1px solid #f5c2c7;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+    .table-wrap { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: left; }
+    th { background: #f8fafc; position: sticky; top: 0; font-weight: 600; color: var(--muted); }
+    svg { width: 100%; height: 240px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>High-Precision Bond Pricing Engine</h1>
+      <p>34-Digit Decimal Reference Pricer &bull; Bootstrapped Zero Curves &bull; Primary-Market Demand Elasticity</p>
+    </div>
+    <div>
+      <button class="secondary" id="btn-load-sample" type="button">Reset Sample Data</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid-2">
+      <div class="card">
+        <h2>1. Term Sheet Input &amp; Pricing Mode</h2>
+        <label for="file-upload">Upload Term Sheet (.json)</label>
+        <input id="file-upload" type="file" accept=".json,application/json" />
+
+        <label for="term-sheet-json">Term Sheet JSON</label>
+        <textarea id="term-sheet-json"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="pricing-mode">Pricing Mode</label>
+            <select id="pricing-mode">
+              <option value="yield">Price from Yield (YTM)</option>
+              <option value="clean_price">Yield from Clean Price</option>
+              <option value="dirty_price">Yield from Dirty Price</option>
+              <option value="curve">Zero Curve + Spread</option>
+            </select>
+          </div>
+          <div id="wrap-ytm">
+            <label for="input-ytm">Annual YTM (decimal)</label>
+            <input id="input-ytm" type="text" value="0.0726" />
+          </div>
+          <div id="wrap-price" style="display:none;">
+            <label for="input-price">Bond Price</label>
+            <input id="input-price" type="text" value="1000.00" />
+          </div>
+          <div id="wrap-spread" style="display:none;">
+            <label for="input-spread">Curve Spread (decimal)</label>
+            <input id="input-spread" type="text" value="0.0050" />
+          </div>
+          <div style="flex:0;">
+            <button id="btn-price" type="button">Price Bond</button>
+          </div>
+        </div>
+        <div id="pricing-error" class="error-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Price, Yield, Risk Measures &amp; Cash-Flow Schedule</h2>
+        <div class="kpis" id="pricing-kpis">
+          <div class="kpi"><div class="k">Clean Price</div><div class="v" id="kpi-clean">-</div></div>
+          <div class="kpi"><div class="k">Dirty Price</div><div class="v" id="kpi-dirty">-</div></div>
+          <div class="kpi"><div class="k">Accrued Interest</div><div class="v" id="kpi-accrued">-</div></div>
+          <div class="kpi"><div class="k">Yield (YTM)</div><div class="v" id="kpi-ytm">-</div></div>
+          <div class="kpi"><div class="k">Macaulay Dur (y)</div><div class="v" id="kpi-mac">-</div></div>
+          <div class="kpi"><div class="k">Modified Dur (y)</div><div class="v" id="kpi-mod">-</div></div>
+          <div class="kpi"><div class="k">Convexity</div><div class="v" id="kpi-conv">-</div></div>
+          <div class="kpi"><div class="k">DV01</div><div class="v" id="kpi-dv01">-</div></div>
+        </div>
+        <div class="note" id="pricing-rules">Awaiting calculation...</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pay Date</th>
+                <th>Accrual Period</th>
+                <th>Coupon</th>
+                <th>Principal</th>
+                <th>Total CF</th>
+                <th>Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        3. Primary-Market Price Elasticity of Demand (Order-Book Log-Log Regression)
+        <span class="badge-syn" id="syn-badge">SYNTHETIC ORDER-BOOK DATA</span>
+      </h2>
+      <div class="note">
+        Separate from secondary-market yield duration. Fits <code>ln(Q) = alpha + elasticity * ln(P)</code> with exact Student-<em>t</em> confidence intervals and refuses silent extrapolation outside observed prices.
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="order-book-json">Order-Book Data JSON</label>
+          <textarea id="order-book-json" style="min-height: 170px;"></textarea>
+          <div class="row">
+            <div>
+              <label for="candidate-prices">Candidate Issue Prices (comma-separated)</label>
+              <input id="candidate-prices" type="text" value="98.75, 99.25, 99.75, 100.25, 100.75, 101.00" />
+            </div>
+            <div style="flex:0;">
+              <button id="btn-elasticity" type="button">Estimate Demand</button>
+            </div>
+          </div>
+          <div id="elasticity-error" class="error-box"></div>
+        </div>
+        <div>
+          <div class="kpis">
+            <div class="kpi"><div class="k">Elasticity (&epsilon;)</div><div class="v" id="kpi-elast">-</div></div>
+            <div class="kpi"><div class="k">95% CI</div><div class="v" id="kpi-ci">-</div></div>
+            <div class="kpi"><div class="k">R&sup2;</div><div class="v" id="kpi-r2">-</div></div>
+            <div class="kpi"><div class="k">Valid Price Range</div><div class="v" id="kpi-range">-</div></div>
+          </div>
+          <svg id="demand-svg" viewBox="0 0 600 240" aria-label="Demand and Proceeds Chart"></svg>
+          <div class="table-wrap" style="margin-top:10px; max-height:170px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate Price</th>
+                  <th>Expected Demand</th>
+                  <th>Demand 95% CI</th>
+                  <th>Expected Proceeds</th>
+                </tr>
+              </thead>
+              <tbody id="forecast-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const modeSelect = document.getElementById("pricing-mode");
+    const wrapYtm = document.getElementById("wrap-ytm");
+    const wrapPrice = document.getElementById("wrap-price");
+    const wrapSpread = document.getElementById("wrap-spread");
+
+    function updateModeFields() {
+      const m = modeSelect.value;
+      wrapYtm.style.display = m === "yield" ? "block" : "none";
+      wrapPrice.style.display = (m === "clean_price" || m === "dirty_price") ? "block" : "none";
+      wrapSpread.style.display = m === "curve" ? "block" : "none";
+    }
+    modeSelect.addEventListener("change", updateModeFields);
+
+    function showError(id, msg) {
+      const box = document.getElementById(id);
+      box.style.display = msg ? "block" : "none";
+      box.textContent = msg || "";
+    }
+
+    async function loadSamples() {
+      const resp = await fetch("/api/samples");
+      const data = await resp.json();
+      document.getElementById("term-sheet-json").value = JSON.stringify(data.term_sheet, null, 2);
+      document.getElementById("order-book-json").value = JSON.stringify(data.order_book, null, 2);
+      await runPricing();
+      await runElasticity();
+    }
+
+    document.getElementById("file-upload").addEventListener("change", async (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      document.getElementById("term-sheet-json").value = text;
+      await runPricing();
+    });
+
+    async function runPricing() {
+      showError("pricing-error", "");
+      let ts;
+      try {
+        ts = JSON.parse(document.getElementById("term-sheet-json").value);
+      } catch (e) {
+        showError("pricing-error", "Invalid Term Sheet JSON: " + e.message);
+        return;
+      }
+
+      const payload = {
+        term_sheet: ts,
+        mode: modeSelect.value,
+        ytm: document.getElementById("input-ytm").value,
+        price: document.getElementById("input-price").value,
+        spread: document.getElementById("input-spread").value,
+      };
+
+      const resp = await fetch("/api/price", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        const detail = data.detail || {};
+        showError("pricing-error", detail.error || JSON.stringify(data));
+        return;
+      }
+
+      const p = data.pricing;
+      const ccy = data.bond.currency;
+      document.getElementById("kpi-clean").textContent = `${ccy} ${Number(p.clean_price).toFixed(4)}`;
+      document.getElementById("kpi-dirty").textContent = `${ccy} ${Number(p.dirty_price).toFixed(4)}`;
+      document.getElementById("kpi-accrued").textContent = `${ccy} ${Number(p.accrued_interest).toFixed(4)}`;
+      document.getElementById("kpi-ytm").textContent = `${(Number(p.ytm) * 100).toFixed(4)}%`;
+      document.getElementById("kpi-mac").textContent = Number(p.macaulay_duration).toFixed(4);
+      document.getElementById("kpi-mod").textContent = Number(p.modified_duration).toFixed(4);
+      document.getElementById("kpi-conv").textContent = Number(p.convexity).toFixed(4);
+      document.getElementById("kpi-dv01").textContent = `${ccy} ${Number(p.dv01).toFixed(4)}`;
+      document.getElementById("pricing-rules").textContent =
+        `Bond: ${data.bond.bond_id} (${data.bond.bond_type}, ${data.bond.day_count}, ${data.bond.frequency}) | Compounding: ${p.compounding_rule} | Rounding: ${p.rounding_rule}`;
+
+      const tbody = document.getElementById("schedule-body");
+      tbody.innerHTML = "";
+      for (const row of data.schedule) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.period}</td>
+          <td>${row.payment_date}</td>
+          <td>${row.accrual_start} &rarr; ${row.accrual_end}</td>
+          <td>${Number(row.coupon_amount).toFixed(2)}</td>
+          <td>${Number(row.principal_amount).toFixed(2)}</td>
+          <td>${Number(row.total_amount).toFixed(2)}</td>
+          <td>${Number(row.remaining_principal).toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderDemandChart(observations, forecasts, model) {
+      const svg = document.getElementById("demand-svg");
+      const w = 600, h = 240, padL = 52, padR = 20, padT = 18, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const allP = observations.map(o => o.price);
+      const allQ = observations.map(o => o.quantity).concat(forecasts.map(f => f.expected_demand));
+      const minP = Math.min(...allP), maxP = Math.max(...allP);
+      const minQ = Math.min(...allQ) * 0.9, maxQ = Math.max(...allQ) * 1.08;
+      const sx = p => padL + ((p - minP) / (maxP - minP || 1)) * plotW;
+      const sy = q => padT + plotH - ((q - minQ) / (maxQ - minQ || 1)) * plotH;
+
+      // Fitted curve points across observed range
+      const curvePts = [];
+      for (let i = 0; i <= 40; i++) {
+        const p = minP + (i / 40) * (maxP - minP);
+        const q = Math.exp(model.intercept_alpha + model.elasticity * Math.log(p));
+        curvePts.push(`${sx(p).toFixed(1)},${sy(q).toFixed(1)}`);
+      }
+
+      const obsCircles = observations.map(o =>
+        `<circle cx="${sx(o.price).toFixed(1)}" cy="${sy(o.quantity).toFixed(1)}" r="4" fill="#14539a" opacity="0.85"></circle>`
+      ).join("");
+
+      const candCircles = forecasts.map(f =>
+        `<circle cx="${sx(f.candidate_price).toFixed(1)}" cy="${sy(f.expected_demand).toFixed(1)}" r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.2"></circle>`
+      ).join("");
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#94a3b8" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" />
+        <polyline fill="none" stroke="#14539a" stroke-width="2" points="${curvePts.join(" ")}" />
+        ${obsCircles}
+        ${candCircles}
+        <text x="${padL}" y="${h - 8}" font-size="11" fill="#475569">Price: ${minP.toFixed(2)}</text>
+        <text x="${w - padR - 72}" y="${h - 8}" font-size="11" fill="#475569">${maxP.toFixed(2)}</text>
+        <text x="${padL + 6}" y="${padT + 12}" font-size="11" fill="#14539a">Blue: Observed Bids | Orange: Candidate Prices</text>
+      `;
+    }
+
+    async function runElasticity() {
+      showError("elasticity-error", "");
+      let ob;
+      try {
+        ob = JSON.parse(document.getElementById("order-book-json").value);
+      } catch (e) {
+        showError("elasticity-error", "Invalid Order-Book JSON: " + e.message);
+        return;
+      }
+      const candidates = document.getElementById("candidate-prices").value
+        .split(",")
+        .map(s => Number(s.trim()))
+        .filter(v => !Number.isNaN(v));
+
+      const resp = await fetch("/api/elasticity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_book: ob, candidate_prices: candidates, confidence_level: 0.95 }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        const detail = data.detail || {};
+        showError("elasticity-error", detail.error || JSON.stringify(data));
+        return;
+      }
+
+      const m = data.model;
+      document.getElementById("syn-badge").textContent = m.is_synthetic ? "SYNTHETIC ORDER-BOOK DATA" : m.source_label;
+      document.getElementById("kpi-elast").textContent = m.elasticity.toFixed(3);
+      document.getElementById("kpi-ci").textContent = `[${m.ci_lower.toFixed(3)}, ${m.ci_upper.toFixed(3)}]`;
+      document.getElementById("kpi-r2").textContent = m.r_squared.toFixed(4);
+      document.getElementById("kpi-range").textContent = `[${m.observed_min_price.toFixed(2)}, ${m.observed_max_price.toFixed(2)}]`;
+
+      renderDemandChart(data.observations, data.forecasts, m);
+
+      const tbody = document.getElementById("forecast-body");
+      tbody.innerHTML = "";
+      for (const f of data.forecasts) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${f.candidate_price.toFixed(2)}</td>
+          <td>${f.expected_demand.toFixed(1)}</td>
+          <td>[${f.demand_ci_lower.toFixed(1)}, ${f.demand_ci_upper.toFixed(1)}]</td>
+          <td>${f.expected_proceeds.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("btn-price").addEventListener("click", runPricing);
+    document.getElementById("btn-elasticity").addEventListener("click", runElasticity);
+    document.getElementById("btn-load-sample").addEventListener("click", loadSamples);
+
+    updateModeFields();
+    loadSamples();
+  </script>
+</body>
+</html>

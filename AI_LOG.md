@@ -4,6 +4,14 @@ Every real bug, edge-case oversight, or incorrect assumption made during develop
 
 ---
 
+## 2026-12-06 — Phase 8: Missing `python-multipart` Dependency for FastAPI File Upload
+
+- **Bug / Wrong Assumption**: Assumed `fastapi` included multipart form parsing out of the box when adding `POST /api/upload-term-sheet` with `UploadFile` and `Form`. At app import time, FastAPI raised `RuntimeError: Form data requires "python-multipart" to be installed`.
+- **How Discovered**: Caught during `pytest` collection on `tests/test_api.py`.
+- **Fix**: Added `python-multipart>=0.0.12` to `[project.dependencies]` in `pyproject.toml`, regenerated `uv.lock` via `uv lock`, and re-synced `.venv`.
+
+---
+
 ## 2026-12-06 — Phase 4: ACT/ACT_ICMA Discounting Times Under Business-Day Adjustments
 
 - **Bug / Wrong Assumption**: `_time_to_cash_flows` initially accumulated `ACT/ACT_ICMA` discount times along unadjusted `accrual_end` dates even when `business_day_convention` shifted `payment_date` (e.g., `2024-08-31` Saturday moving to `2024-08-30` Friday under `modified_following`). This diverged from actual cash-flow timing and from QuantLib `FixedRateBond` by `0.00267` per `100` face on a Feb 29 EOM bond.
