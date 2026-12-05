@@ -1,0 +1,15 @@
+{
+  "curve_date": "2026-07-15",
+  "as_of": "2026-07-15T10:00:00Z",
+  "frequency": "semi_annual",
+  "day_count": "ACT/365F",
+  "quotes": [
+    { "tenor_years": "0.5", "par_yield": "0.0640", "quoted_at": "2026-07-15T09:55:00Z" },
+    { "tenor_years": "1.0", "par_yield": "0.0655", "quoted_at": "2026-07-15T09:55:00Z" },
+    { "tenor_years": "2.0", "par_yield": "0.0678", "quoted_at": "2026-07-15T09:55:00Z" },
+    { "tenor_years": "3.0", "par_yield": "0.0695", "quoted_at": "2026-07-15T09:55:00Z" },
+    { "tenor_years": "5.0", "par_yield": "0.0715", "quoted_at": "2026-07-15T09:55:00Z" },
+    { "tenor_years": "7.0", "par_yield": "0.0725", "quoted_at": "2026-07-15T09:55:00Z" },
+    { "tenor_years": "10.0", "par_yield": "0.0735", "quoted_at": "2026-07-15T09:55:00Z" }
+  ]
+}

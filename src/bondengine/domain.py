@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
 
@@ -179,4 +179,42 @@ class PricingResult:
     compounding_frequency: Frequency
     compounding_rule: str
     rounding_rule: str
+
+
+@dataclass(frozen=True, slots=True)
+class ParYieldQuote:
+    """Single par-yield market quote at a tenor in years."""
+
+    tenor_years: Decimal
+    par_yield: Decimal
+    quoted_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ZeroCurve:
+    """Bootstrapped zero curve storing knot tenors and discount factors."""
+
+    curve_date: date
+    as_of: datetime
+    frequency: Frequency
+    day_count: DayCount
+    tenors: tuple[Decimal, ...]
+    discount_factors: tuple[Decimal, ...]
+    continuous_zero_rates: tuple[Decimal, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CurvePricingResult:
+    """Bond price and implied YTM computed against a bootstrapped ZeroCurve."""
+
+    bond_id: str
+    currency: str
+    settlement_date: date
+    clean_price: Decimal
+    dirty_price: Decimal
+    accrued_interest: Decimal
+    spread: Decimal
+    implied_ytm: Decimal
+    compounding_frequency: Frequency
+    spread_rule: str
 
