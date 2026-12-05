@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bondengine"
+version = "0.1.0"
+description = "Deterministic, high-throughput bond pricing engine with Decimal reference pricer, NumPy batch engine, curve bootstrapping, and demand elasticity."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "numpy>=2.0.0",
+    "pydantic>=2.9.0",
+    "uvicorn>=0.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "QuantLib>=1.35",
+    "httpx>=0.27.0",
+    "hypothesis>=6.112.0",
+    "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bondengine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

@@ -1,0 +1,22 @@
+{
+  "bond_id": "IN-GSEC-2031-726",
+  "currency": "INR",
+  "face_value": "1000.00",
+  "issue_date": "2024-01-15",
+  "dated_date": "2024-01-15",
+  "settlement_date": "2026-07-15",
+  "maturity_date": "2031-01-15",
+  "coupon_rate": "0.0726",
+  "frequency": "semi_annual",
+  "day_count": "30/360_BOND",
+  "business_day_convention": "modified_following",
+  "bond_type": "bullet",
+  "stub_type": "none",
+  "end_of_month": false,
+  "ex_dividend_days": 0,
+  "holidays": [
+    "2026-01-26",
+    "2026-08-15",
+    "2026-10-02"
+  ]
+}
