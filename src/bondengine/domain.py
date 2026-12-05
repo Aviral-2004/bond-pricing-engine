@@ -218,3 +218,45 @@ class CurvePricingResult:
     compounding_frequency: Frequency
     spread_rule: str
 
+
+@dataclass(frozen=True, slots=True)
+class OrderBookObservation:
+    """Single observed (price, quantity) point from primary-market order book."""
+
+    price: float
+    quantity: float
+
+
+@dataclass(frozen=True, slots=True)
+class DemandElasticityModel:
+    """Fitted log-log demand elasticity model ln(Q) = alpha + elasticity * ln(P)."""
+
+    n_observations: int
+    observed_min_price: float
+    observed_max_price: float
+    intercept_alpha: float
+    elasticity: float
+    standard_error: float
+    confidence_level: float
+    ci_lower: float
+    ci_upper: float
+    r_squared: float
+    residual_std_error: float
+    mean_log_price: float
+    s_xx: float
+    is_synthetic: bool
+    source_label: str
+
+
+@dataclass(frozen=True, slots=True)
+class CandidatePriceForecast:
+    """Predicted investor demand and expected proceeds at an in-range candidate price."""
+
+    candidate_price: float
+    expected_demand: float
+    demand_ci_lower: float
+    demand_ci_upper: float
+    expected_proceeds: float
+    proceeds_ci_lower: float
+    proceeds_ci_upper: float
+

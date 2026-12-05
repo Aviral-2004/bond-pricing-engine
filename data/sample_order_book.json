@@ -1,0 +1,19 @@
+{
+  "is_synthetic": true,
+  "source_label": "SYNTHETIC_PRIMARY_ORDER_BOOK_DEMO",
+  "synthetic_note": "SYNTHETIC DATA ONLY: simulated investor order-book bids (price per 100 par, units demanded) for primary issuance elasticity demonstration.",
+  "observations": [
+    { "price": 98.50, "quantity": 1820.0 },
+    { "price": 98.75, "quantity": 1690.0 },
+    { "price": 99.00, "quantity": 1580.0 },
+    { "price": 99.25, "quantity": 1445.0 },
+    { "price": 99.50, "quantity": 1360.0 },
+    { "price": 99.75, "quantity": 1245.0 },
+    { "price": 100.00, "quantity": 1150.0 },
+    { "price": 100.25, "quantity": 1055.0 },
+    { "price": 100.50, "quantity": 980.0 },
+    { "price": 100.75, "quantity": 895.0 },
+    { "price": 101.00, "quantity": 825.0 },
+    { "price": 101.25, "quantity": 760.0 }
+  ]
+}
