@@ -250,6 +250,44 @@ def test_feb29_eom_modified_following_vs_quantlib() -> None:
     assert abs(float(res_365.dirty_price) / 10.0 - ql_dirty_365) < 1e-8
 
 
+def test_thirty_360_mid_period_31st_settlement_matches_quantlib() -> None:
+    # Regression test for CI Hypothesis discovery: settle on 31st (2024-08-31) with
+    # 15th coupon dates under 30/360_BOND must conserve period days (46 + 134 = 180)
+    # and match QuantLib CashFlows stepped discounting within 1e-8.
+    spec = load_term_sheet_dict(
+        {
+            "bond_id": "30360-31ST",
+            "currency": "USD",
+            "face_value": "1000.00",
+            "issue_date": "2024-01-15",
+            "maturity_date": "2027-01-15",
+            "settlement_date": "2024-08-31",
+            "coupon_rate": "0.05",
+            "frequency": "semi_annual",
+            "day_count": "30/360_BOND",
+            "business_day_convention": "unadjusted",
+            "bond_type": "bullet",
+        }
+    )
+    res = price_from_yield(spec, Decimal("0.06"))
+    ql_dc = _to_ql_dc(DayCount.THIRTY_360_BOND)
+    ql_sch = ql.Schedule(
+        _to_ql_date(date(2024, 1, 15)),
+        _to_ql_date(date(2027, 1, 15)),
+        ql.Period(ql.Semiannual),
+        ql.NullCalendar(),
+        ql.Unadjusted,
+        ql.Unadjusted,
+        ql.DateGeneration.Backward,
+        False,
+    )
+    ql_bond = ql.FixedRateBond(0, 1000.0, ql_sch, [0.05], ql_dc, ql.Unadjusted)
+    ql_settle = _to_ql_date(date(2024, 8, 31))
+    ql_rate = ql.InterestRate(0.06, ql_dc, ql.Compounded, ql.Semiannual)
+    assert abs(float(res.dirty_price) / 10.0 - ql_bond.dirtyPrice(0.06, ql_dc, ql.Compounded, ql.Semiannual, ql_settle)) < 1e-8
+    assert abs(float(res.macaulay_duration) - ql.BondFunctions.duration(ql_bond, ql_rate, ql.Duration.Macaulay, ql_settle)) < 1e-8
+
+
 @given(
     years=st.integers(min_value=1, max_value=15),
     freq=st.sampled_from([Frequency.ANNUAL, Frequency.SEMI_ANNUAL, Frequency.QUARTERLY]),

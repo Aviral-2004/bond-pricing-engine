@@ -85,10 +85,22 @@ def _time_to_cash_flows(
 
     if spec.day_count != DayCount.ACT_ACT_ICMA or spec.bond_type == BondType.ZERO_COUPON:
         dc = DayCount.ACT_365F if (spec.day_count == DayCount.ACT_ACT_ICMA and spec.bond_type == BondType.ZERO_COUPON) else spec.day_count
-        for _, cf, include_coupon in remaining:
+        t_accum = Decimal(0)
+        prev_date: date | None = None
+        for pos, (_, cf, include_coupon) in enumerate(remaining):
             amt = (cf.coupon_amount if include_coupon else Decimal(0)) + cf.principal_amount
-            t = year_fraction(settle, cf.payment_date, dc)
-            items.append((t, amt))
+            if pos == 0:
+                if settle >= cf.accrual_start and cf.payment_date >= cf.accrual_start:
+                    t_accum = year_fraction(cf.accrual_start, cf.payment_date, dc) - year_fraction(
+                        cf.accrual_start, settle, dc
+                    )
+                else:
+                    t_accum = year_fraction(settle, cf.payment_date, dc)
+            else:
+                assert prev_date is not None
+                t_accum += year_fraction(prev_date, cf.payment_date, dc)
+            prev_date = cf.payment_date
+            items.append((t_accum, amt))
         return items
 
     # ACT/ACT_ICMA stepped period fractions across actual payment_dates

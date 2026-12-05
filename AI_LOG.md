@@ -4,6 +4,14 @@ Every real bug, edge-case oversight, or incorrect assumption made during develop
 
 ---
 
+## 2026-12-06 — Phase 9 / CI: `30/360_BOND` Non-Additivity on Mid-Period 31st Settlement Dates
+
+- **Bug / Wrong Assumption**: `_time_to_cash_flows` originally computed direct `year_fraction(settlement_date, cf.payment_date, DayCount.THIRTY_360_BOND)` for non-ICMA day counts. Because `30/360_BOND` clamps `d2=31` to `30` only when `d1=30`, `yf(start, settle) + yf(settle, end) != yf(start, end)` whenever `settle.day == 31` and `start.day != 30` (e.g. `2024-01-15 -> 2024-08-31 -> 2025-01-15` gave `226 + 135 = 361 != 360` days). QuantLib's `CashFlows` computes the remaining first-period fraction as `yf(accrual_start, payment_date) - yf(accrual_start, settlement_date)` (`134/360`) and steps subsequent cash flows period-by-period (`+ yf(prev_pay, cur_pay)`).
+- **How Discovered**: Caught in GitHub Actions CI (`test-and-benchmark` run `#47576259048`) by Hypothesis (`test_hypothesis_pricing_invariants_and_quantlib_crosscheck`, reproduced with `b'AEEBQQBBAEEAQqBBCkIA5Q=='`).
+- **Fix**: Updated `_time_to_cash_flows` in `src/bondengine/pricing.py` to use stepped period accumulation (`t_0 = yf(accrual_start, payment_date) - yf(accrual_start, settle)` when `settle >= accrual_start`, then `+ yf(prev_pay, cur_pay)`) for all non-ICMA conventions as well. This enforces exact period day conservation (`accrued + remaining == period`) and restores `< 1e-8` parity with QuantLib across all day-count conventions and settlement dates.
+
+---
+
 ## 2026-12-06 — Phase 8: Missing `python-multipart` Dependency for FastAPI File Upload
 
 - **Bug / Wrong Assumption**: Assumed `fastapi` included multipart form parsing out of the box when adding `POST /api/upload-term-sheet` with `UploadFile` and `Form`. At app import time, FastAPI raised `RuntimeError: Form data requires "python-multipart" to be installed`.
