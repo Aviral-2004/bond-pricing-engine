@@ -35,6 +35,7 @@ Deterministic, high-throughput fixed-income pricing engine built in Python 3.12 
 4. **Curve Bootstrapping (`curve.py`)**: Validates freshness (`as_of - quoted_at <= max_age`), bootstraps par yields via log-linear DF interpolation (repricing every input instrument), and prices bonds with an additive periodic zero spread.
 5. **Demand Elasticity (`elasticity.py`)**: Estimates $\ln Q = \alpha + \varepsilon \ln P$ on synthetic order-book data with exact Student-$t$ confidence intervals and blocks extrapolation outside `[min_price, max_price]`.
 6. **Batch Engine (`batch.py`)**: Evaluates 100,000+ padded cash-flow matrices in contiguous `float64` NumPy arrays with bit-identical repeatability.
+7. **Extensions (`extensions.py`)**: Callable/puttable Yield-to-Worst (`yield_to_worst`) and forward-curve Floating-Rate Notes (`price_frn`, `discount_margin_from_price`).
 
 ## Run Commands
 

@@ -23,7 +23,7 @@ A single plain HTML/CSS/JS page (`ui.html`) served directly by FastAPI with zero
 `validation.py` enforces strict JSON parsing (`NaN`/`Infinity`, unknown keys, and bool-as-int rejected) into frozen `domain.py` dataclasses. `daycount.py` implements `30/360_BOND`, `30E/360`, `ACT/360`, `ACT/365F`, `ACT/ACT_ISDA`, and `ACT/ACT_ICMA`. `schedule.py` handles BDA, `HolidayCalendar`, `end_of_month`, front/back stubs (ICMA Rule 251), bullet, amortising, and zero-coupon structures. `pricing.py` discounts via $(1+y/k)^{-kt}$, solves YTM using safeguarded Newton-Raphson with bracketed bisection fallback, and reports analytical duration, convexity, and DV01. `curve.py` validates quote timestamps, bootstraps sparse par curves via log-linear discount factors, and solves spreads. `elasticity.py` fits $\ln Q = \alpha + \varepsilon \ln P$ with exact Student-$t$ confidence intervals.
 
 ## 5. Invariants, Concurrency & Edge Conditions
-Verified via 48 `pytest` cases, `Hypothesis` property tests, and `QuantLib` cross-checks:
+Verified via 51 `pytest` cases, `Hypothesis` property tests, and `QuantLib` cross-checks:
 - `dirty_price == clean_price + accrued_interest` holds exactly in default 28-digit `Decimal` arithmetic (`1e-15` `ROUND_HALF_EVEN` quantization).
 - `price -> yield -> price` round-trips across negative yields, extreme yields, and 1-day-before-maturity.
 - Principal repayments sum strictly to `face_value`; bootstrapped curves reprice every input par instrument (`< 1e-22`).
