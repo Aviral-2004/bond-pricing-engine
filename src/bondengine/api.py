@@ -36,7 +36,10 @@ from bondengine.schedule import generate_schedule
 from bondengine.validation import TermSheetValidationError, load_term_sheet_dict
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
-_DATA_DIR = _PACKAGE_DIR.parents[1] / "data"
+_DATA_DIR = next(
+    (p for p in (_PACKAGE_DIR.parents[1] / "data", Path.cwd() / "data") if p.exists()),
+    _PACKAGE_DIR.parents[1] / "data",
+)
 _UI_PATH = _PACKAGE_DIR / "ui.html"
 
 app = FastAPI(

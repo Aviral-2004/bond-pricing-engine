@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.28"
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync pinned dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Run full test suite (pytest + Hypothesis + QuantLib)
+        run: uv run pytest -v
+
+      - name: Run 100k batch benchmark
+        run: uv run python -m bondengine.benchmark
+
+  docker-no-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Makefile targets
+        run: make -n run
+
+      - name: Build Docker image with no cache
+        run: docker build --no-cache -t bondengine .
+
+      - name: Run container and verify API/UI end-to-end on sample data
+        run: |
+          docker run -d --name bondengine-ci -p 8000:8000 bondengine
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then
+              echo ""
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/health
+          curl -fsS http://127.0.0.1:8000/ | grep -q "High-Precision Bond Pricing Engine"
+          python3 -c '
+          import json, urllib.request
+          ts = json.load(open("data/sample_term_sheet.json"))
+          req = urllib.request.Request(
+              "http://127.0.0.1:8000/api/price",
+              data=json.dumps({"term_sheet": ts, "mode": "yield", "ytm": "0.0726"}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(req) as resp:
+              body = json.loads(resp.read().decode())
+              print("Docker API clean_price:", body["pricing"]["clean_price"])
+              assert float(body["pricing"]["clean_price"]) > 990.0
+          '
+          docker logs bondengine-ci
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f bondengine-ci || true
