@@ -1,10 +1,10 @@
 # Submission Summary
 
 - **Problem Number & Title**: Problem 1 — High-Precision Bond Pricing Engine
-- **Candidate Name**: [Candidate Name]
-- **Institution & Roll Number**: [Institution Name] — [Roll Number]
-- **GitHub Link**: [https://github.com/<username>/bond-pricing-engine]
-- **Target Commit Hash**: [Update with final commit hash]
+- **Candidate Name**: Aviral Srivastava
+- **Institution & Roll Number**: VIT Bhopal University — 23BCE11165
+- **GitHub Link**: https://github.com/Aviral-2004/bond-pricing-engine
+- **Target Commit Hash**: b349c77 (code freeze; latest submission metadata on `main`)
 
 ---
 
