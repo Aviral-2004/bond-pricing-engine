@@ -159,3 +159,24 @@ class Schedule:
     cash_flows: tuple[CashFlow, ...]
     day_count: DayCount
     frequency: Frequency
+
+
+@dataclass(frozen=True, slots=True)
+class PricingResult:
+    """Reference pricing and risk output for a single bond in full Decimal precision."""
+
+    bond_id: str
+    currency: str
+    settlement_date: date
+    clean_price: Decimal
+    dirty_price: Decimal
+    accrued_interest: Decimal
+    ytm: Decimal
+    macaulay_duration: Decimal
+    modified_duration: Decimal
+    convexity: Decimal
+    dv01: Decimal
+    compounding_frequency: Frequency
+    compounding_rule: str
+    rounding_rule: str
+
